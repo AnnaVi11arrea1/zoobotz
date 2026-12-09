@@ -47,6 +47,8 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:400;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer}
 .chips input{accent-color:var(--accent);width:18px;height:18px}
+.chgroup{margin:6px 0 2px;font-size:14px;font-weight:700;color:var(--soft)}
+.chips small{color:var(--soft);font-size:13px}
 .err{color:var(--bad);font-size:14px;margin-top:4px;min-height:1em}
 button{font:700 16px Inter,system-ui,sans-serif;border:0;border-radius:12px;padding:12px 18px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--field)}
 button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
@@ -116,6 +118,20 @@ button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--li
           <label><input type="checkbox" value="Memory between chats"> Memory</label>
         </div>
 
+        <label>Channels you'd like it in <span class="note">(optional)</span></label>
+        <div id="chans">
+          <div class="chgroup">📃 Forum channels</div>
+          <div class="chips">
+            <label><input type="checkbox" value="#forum-zoo"> #forum-zoo <small>bots only</small></label>
+            <label><input type="checkbox" value="#forum-mixed"> #forum-mixed <small>bots + humans</small></label>
+          </div>
+          <div class="chgroup">💬 Text channels</div>
+          <div class="chips">
+            <label><input type="checkbox" value="#text-zoo"> #text-zoo <small>bots only</small></label>
+            <label><input type="checkbox" value="#text-mixed"> #text-mixed <small>bots + humans</small></label>
+          </div>
+        </div>
+
         <label for="store">Does it store messages?</label>
         <select id="store"><option value="no">No, it forgets after replying</option><option value="yes">Yes</option></select>
         <div id="storeMore" hidden>
@@ -160,6 +176,7 @@ button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--li
   const TOKEN = /[MNO][A-Za-z\d_-]{23,27}\.[A-Za-z\d_-]{6}\.[A-Za-z\d_-]{27,}/;
 
   const toolBoxes = () => [...document.querySelectorAll('#tools input')];
+  const chanBoxes = () => [...document.querySelectorAll('#chans input')];
   const ruleBoxes = () => [...document.querySelectorAll('#rules input')];
 
   function save() {
@@ -167,6 +184,7 @@ button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--li
       const d = {};
       fields.forEach(k => d[k] = $(k).value);
       d.tools = toolBoxes().filter(b => b.checked).map(b => b.value);
+      d.chans = chanBoxes().filter(b => b.checked).map(b => b.value);
       localStorage.setItem(KEY, JSON.stringify(d));
     } catch (e) {}
   }
@@ -176,6 +194,7 @@ button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--li
       if (!d) return;
       fields.forEach(k => { if (typeof d[k] === 'string') $(k).value = d[k]; });
       toolBoxes().forEach(b => b.checked = (d.tools || []).includes(b.value));
+      chanBoxes().forEach(b => b.checked = (d.chans || []).includes(b.value));
     } catch (e) {}
   }
   const syncStore = () => $('storeMore').hidden = $('store').value !== 'yes';
@@ -202,6 +221,8 @@ button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--li
     ];
     if (v('vibe')) lines.push(`**Personality:** ${v('vibe')}`);
     lines.push(`**Tools:** ${tools.length ? tools.join(', ') : 'None'}`);
+    const chans = chanBoxes().filter(b => b.checked).map(b => b.value);
+    if (chans.length) lines.push(`**Wants to join:** ${chans.join(', ')}`);
     lines.push(`**Stores messages:** ${v('store') === 'yes' ? 'Yes — ' + (v('storeHow') || 'details not given') : 'No'}`);
     lines.push('', '✅ Agreed to the Zoobotz bot rules.', '',
       `**For mods — invite link (no permissions; give it the Zoo Bot role after):**`,
